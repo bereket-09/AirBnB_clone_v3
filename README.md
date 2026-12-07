@@ -23,7 +23,7 @@
 | `0-setup_web_static.sh`, `1-pack_web_static.py`, `2-do_deploy_web_static.py`, `3-deploy_web_static.py` | nginx setup and Fabric packing/deploy scripts |
 | `setup_mysql_dev.sql`, `setup_mysql_test.sql` | Create the dev and test MySQL databases and users |
 | `dev/` | Diagrams, the `init_test.sh` test runner and a W3C validator helper |
-| `tests/` | `unittest` package (the API test cases live under `tests/` as they are added) |
+| `tests/` | `unittest` package (contains only `__init__.py` at present) |
 
 ## API endpoints
 
