@@ -1,100 +1,84 @@
-<img src="https://github.com/johncoleman83/AirBnB_clone/blob/master/dev/HBTN-hbnb-Final.png" width="160" height=auto />
+# AirBnB_clone_v3
 
-# AirBnB Clone Phase #3
+**The third stage of the ALX Software Engineering AirBnB clone: a RESTful API (Flask, `api/v1`) on top of the console, file/MySQL storage engines and models.**
 
-## Description
+## What it does
 
-Project attempts to clone the the AirBnB application and website, including the
-database, storage, RESTful API, Web Framework, and Front End.
+- Exposes the AirBnB objects (states, cities, amenities, users, places, reviews) as JSON through a Flask blueprint mounted at `/api/v1`.
+- Reuses the models and the two storage engines from earlier stages: `FileStorage` (JSON file) and `DBStorage` (SQLAlchemy / MySQL), selected by `HBNB_TYPE_STORAGE`.
+- Returns a JSON `{"error": "Not found"}` with status 404 for unknown routes, and enables CORS through `flask_cors`.
+- Keeps the `console.py` interpreter, the static `web_static/` pages, the `web_flask/` apps and the Fabric deployment scripts.
 
-## Environment
+## Project layout
 
-* __OS:__ Ubuntu 14.04 LTS
-* __language:__ Python 3.4.3
-* __style:__ PEP 8 (v. 1.7.0)
+| Path | Description |
+|------|-------------|
+| `api/v1/app.py` | Flask application: registers the blueprint, CORS, 404 handler, storage teardown |
+| `api/v1/views/` | API endpoints, one module per resource |
+| `models/` | `BaseModel`, `State`, `City`, `Amenity`, `User`, `Place`, `Review` |
+| `models/engine/` | `file_storage.py` and `db_storage.py` |
+| `console.py` | Command interpreter |
+| `web_flask/` | Flask apps serving HTML from the models (`0-hello_route.py` to `10-hbnb_filters.py`) |
+| `web_static/` | Static HTML/CSS pages |
+| `0-setup_web_static.sh`, `1-pack_web_static.py`, `2-do_deploy_web_static.py`, `3-deploy_web_static.py` | nginx setup and Fabric packing/deploy scripts |
+| `setup_mysql_dev.sql`, `setup_mysql_test.sql` | Create the dev and test MySQL databases and users |
+| `dev/` | Diagrams, the `init_test.sh` test runner and a W3C validator helper |
+| `tests/` | `unittest` package (the API test cases live under `tests/` as they are added) |
 
-<img src="https://github.com/johncoleman83/AirBnB_clone/blob/master/dev/hbnb_step5.png" />
+## API endpoints
 
-## Testing
+All routes are prefixed with `/api/v1`.
 
+| Resource | Endpoints |
+|----------|-----------|
+| Status | `GET /status`, `GET /stats` (object counts per type) |
+| States | `GET /states`, `GET /states/<state_id>`, `POST /states`, `PUT /states/<state_id>`, `DELETE /states/<state_id>` |
+| Cities | `GET /states/<state_id>/cities`, `POST /states/<state_id>/cities`, `GET /cities/<city_id>`, `PUT /cities/<city_id>`, `DELETE /cities/<city_id>` |
+| Amenities | `GET /amenities`, `GET /amenities/<amenity_id>`, `POST /amenities`, `PUT /amenities/<amenity_id>`, `DELETE /amenities/<amenity_id>` |
+| Users | `GET /users`, `GET /users/<user_id>`, `POST /users`, `PUT /users/<user_id>`, `DELETE /users/<user_id>` |
+| Places | `GET /cities/<city_id>/places`, `POST /cities/<city_id>/places`, `GET /places/<place_id>`, `PUT /places/<place_id>`, `DELETE /places/<place_id>` |
+| Reviews | `GET /places/<place_id>/reviews`, `POST /places/<place_id>/reviews`, `GET /reviews/<review_id>`, `PUT /reviews/<review_id>`, `DELETE /reviews/<review_id>` |
 
-#### `unittest`
+## Configuration
 
-This project uses python library, `unittest` to run tests on all python files.
-All unittests are in the `./tests` directory with the command:
+| Variable | Used by | Meaning |
+|----------|---------|---------|
+| `HBNB_TYPE_STORAGE` | models | `db` selects `DBStorage`, anything else selects `FileStorage` |
+| `HBNB_MYSQL_USER` | `DBStorage` | MySQL user, e.g. `<user>` |
+| `HBNB_MYSQL_PWD` | `DBStorage` | MySQL password, e.g. `<password>` |
+| `HBNB_MYSQL_HOST` | `DBStorage` | MySQL host, e.g. `localhost` |
+| `HBNB_MYSQL_DB` | `DBStorage` | Database name, e.g. `<database>` |
+| `HBNB_ENV` | `DBStorage` | When set to `test`, all tables are dropped on reload |
+| `HBNB_API_HOST` | `api/v1/app.py` | Host to bind, e.g. `0.0.0.0` (Flask defaults to `127.0.0.1` if unset) |
+| `HBNB_API_PORT` | `api/v1/app.py` | Port to bind, e.g. `5000` (Flask defaults to 5000 if unset) |
 
-* `python3 -m unittest discover -v ./tests/`
+## Run it locally
 
-The bash script `init_test.sh` executes all these tests:
+Requires Python 3, Flask, `flask_cors`, and for database storage SQLAlchemy and a MySQL driver.
 
-  * checks `pep8` style
+```bash
+# API with file storage
+HBNB_API_HOST=0.0.0.0 HBNB_API_PORT=5000 python3 -m api.v1.app
 
-  * runs all unittests
+# API with database storage
+HBNB_TYPE_STORAGE=db HBNB_MYSQL_USER=<user> HBNB_MYSQL_PWD=<password> \
+HBNB_MYSQL_HOST=localhost HBNB_MYSQL_DB=<database> \
+HBNB_API_HOST=0.0.0.0 HBNB_API_PORT=5000 python3 -m api.v1.app
 
-  * runs all w3c_validator tests
+# Try it
+curl http://localhost:5000/api/v1/status
 
-  * cleans up all `__pycache__` directories and the storage file, `file.json`
-
-**Usage:**
-
+# Console
+./console.py
 ```
-$ ./dev/init_test.sh
-```
 
-#### CLI Interactive Tests
-
-This project uses python library, `cmd` to run tests in an interactive command
-line interface.  To begin tests with the CLI, run this script:
-
-```
-$ ./console.py
-```
-
-* For a detailed description of all tests, run these commands inside the
-custom CLI:
-
-```
-$ ./console.py
-(hbnb) help help
-List available commands with "help" or detailed help with "help cmd".
-(hbnb) help
-
-Documented commands (type help <topic>):
-========================================
-Amenity    City  Place   State  airbnb  create   help  show
-BaseModel  EOF   Review  User   all     destroy  quit  update
-
-(hbnb) help User
-class method with .function() syntax
-        Usage: User.<command>(<id>)
-(hbnb) help create
-create: create [ARG]
-        ARG = Class Name
-        SYNOPSIS: Creates a new instance of the Class from given input ARG
-```
-
-* Tests in the CLI may also be executed with this syntax:
-
-  * **destroy:** `<class name>.destroy(<id>)`
-
-  * **update:** `<class name>.update(<id>, <attribute name>, <attribute value>)`
-
-  * **update with dictionary:** `<class name>.update(<id>, <dictionary representation>)`
-
-
-#### Continuous Integration
-
-Uses [Travis-CI](https://travis-ci.org/) to run all tests on all commits to the
-github repo
+The console supports `create`, `show`, `all`, `destroy`, `update`, `quit`, `EOF`, `help`, a cosmetic `airbnb` command that toggles the prompt, and the `<class>.<command>(...)` syntax for each model. `dev/init_test.sh` runs pep8, the unit tests and the W3C validators.
 
 ## Authors
 
-* MJ Johnson, [@mj31508](https://github.com/mj31508)
-* David John Coleman II, [davidjohncoleman.com](http://www.davidjohncoleman.com/)
-* Kimberly Wong, [kjowong](http://github.com/kjowong) | [@kjowong](http://twitter.com/kjowong) | [kjowong@gmail.com](kjowong@gmail.com)
-* Carrie Ybay, [hicarrie](http://github.com/hicarrie) | [@hicarrie_](http://twitter.com/hicarrie_)
-* Elaine Yeung, [yeungegs](http://github.com/yeungegs) | [@egsy](http://twitter.com/egsy)
-
-## License
-
-Public Domain, no copyright protection
+- MJ Johnson
+- David John Coleman II
+- Kimberly Wong
+- Carrie Ybay
+- Elaine Yeung
+- Bereket Zelalem
